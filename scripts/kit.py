@@ -13,14 +13,16 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SOURCE = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("PROFILE_OUTPUT", SOURCE))
 ASSETS = ROOT / "assets"
-CACHE = ROOT / ".cache" / "fonts"
+CACHE = SOURCE / ".cache" / "fonts"
 ICONS = Path(__file__).resolve().parent / "icons"
 
 CONFIG = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
@@ -54,7 +56,10 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/
 
 def color(name: str) -> str:
     """A palette key from profile.json ("amber") or a literal "#hex"."""
-    return COLORS.get(name, name)
+    value = COLORS.get(name, name)
+    if not re.fullmatch(r"#[a-fA-F0-9]{6}",value):
+        raise ValueError("Укажите цвет из палитры или #RRGGBB")
+    return value
 
 
 def _get(url: str) -> bytes:
@@ -93,7 +98,7 @@ def icon_path(slug: str) -> str:
 
 
 def esc(s: str) -> str:
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace(chr(34), "&quot;")
 
 
 def wrap(text: str, size: float, width: float, em: float = 0.53) -> list[str]:

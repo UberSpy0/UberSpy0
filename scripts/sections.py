@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from kit import (
-    CONFIG, DECOR, DIM, DISPLAY, FORMATS, INK, LINE, MONO, MUTED, border_attrs,
+    ASSETS, CONFIG, DECOR, DIM, DISPLAY, FORMATS, INK, LINE, MONO, MUTED, border_attrs,
     color, esc, font_face, frame, icon_path, radius, wrap, write,
 )
 
@@ -16,7 +16,7 @@ def header(n: int, key: str, title: str) -> None:
     W, H = 1200, 56
     numbered = DECOR.get("section_numbers", True)
     tx = 40 if numbered else 2
-    x_line = tx + len(title) * 12.8 + 20
+    x_line = tx + len(title) * 15 + 20
     number = f'<text class="n" x="2" y="34">{n:02d}</text>' if numbered else ""
     rule = (
         f'<rect x="{x_line:.0f}" y="28" width="{W - x_line:.0f}" height="1" fill="{LINE}"/>'
@@ -27,8 +27,8 @@ def header(n: int, key: str, title: str) -> None:
 <style>
 {font_face(DISPLAY, 700, title)}
 {font_face(MONO, 500, "0123456789")}
-.t{{font:700 22px '{DISPLAY}',sans-serif;fill:{INK};letter-spacing:-.2px}}
-.n{{font:500 13px '{MONO}',monospace;fill:{DIM}}}
+.t{{font:700 29px '{DISPLAY}',sans-serif;fill:{INK};letter-spacing:-.2px}}
+.n{{font:500 16px '{MONO}',monospace;fill:{color("cyan")}}}
 </style>
 {number}
 <text class="t" x="{tx}" y="35">{esc(title)}</text>
@@ -36,6 +36,44 @@ def header(n: int, key: str, title: str) -> None:
 </svg>
 """
     write(f"h-{key}.svg", svg)
+    write(f"h-{key}-small.svg", svg.replace('1200 56','640 56').replace('width="1200"','width="640"'))
+
+
+def results_list(small=False):
+    items = CONFIG['achievements']
+    date_text, names, desc, parts = '', '', '', []
+    y = 0
+    width = 620 if small else 1200
+    left = 10 if small else 248
+    for a in items:
+        date_text += a["meta"] + a["result"]
+        names += a["name"]
+        desc += a["desc"]
+        lines = wrap(a["desc"], 20 if small else 18, 594 if small else 730, em=.54)
+        parts.append(f'<text class="m" x="10" y="{y+36}">{esc(a["meta"])}</text>'
+                     f'<text class="t" x="{left}" y="{y+(82 if small else 38)}">{esc(a["name"])}</text>'
+                     f'<text class="m" text-anchor="end" x="{width-12}" y="{y+36}" style="fill:{color(a["color"])}">{esc(a["result"])}</text>')
+        for i,line in enumerate(lines):
+            parts.append(f'<text class="b" x="{left}" y="{y+(116 if small else 70)+i*26}">{esc(line)}</text>')
+        y += (120 if small else 72) + 26*len(lines)
+        parts.append(f'<path d="M0 {y}h{width}" stroke="{LINE}"/>')
+    note = CONFIG.get("achievements_note","")
+    if note:
+        for line in wrap(note,18,width-20,em=.65):
+            parts.append(f'<text class="m" x="10" y="{y+30}">{esc(line)}</text>')
+            y += 32
+        y += 10
+    height = max(y+2, 8)
+    write("achievements-small.svg" if small else "achievements.svg",f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Achievements">
+<title>Achievements</title><style>
+{font_face(DISPLAY,700,names)}
+{font_face(DISPLAY,500,desc)}
+{font_face(MONO,500,date_text+note)}
+.m{{font:500 {19 if small else 16}px '{MONO}',monospace;fill:{MUTED}}}
+.t{{font:700 25px '{DISPLAY}',sans-serif;fill:{INK}}}
+.b{{font:500 {20 if small else 18}px '{DISPLAY}',sans-serif;fill:{MUTED}}}
+</style>{''.join(parts)}</svg>
+""")
 
 
 def achievements() -> None:
@@ -92,7 +130,7 @@ def achievements() -> None:
 STACK = [
     ("ML", [("python", "Python"), ("pytorch", "PyTorch"), ("scikitlearn", "scikit-learn"),
             ("numpy", "NumPy"), ("pandas", "pandas"), ("jupyter", "Jupyter")]),
-    ("Systems", [("rust", "Rust"), ("cplusplus", "C++"), ("arduino", "Arduino")]),
+    ("Systems", [("rust", "Rust"), ("c", "C"), ("cplusplus", "C++"), ("arduino", "Arduino")]),
     ("Web", [("typescript", "TypeScript"), ("javascript", "JavaScript"), ("react", "React"),
              ("vite", "Vite"), ("tailwindcss", "Tailwind"), ("html5", "HTML"), ("css", "CSS"),
              ("figma", "Figma")]),
@@ -135,6 +173,24 @@ def stack() -> None:
 </svg>
 """
     write("stack.svg", svg)
+    parts, top = [], 12
+    for group, items in STACK:
+        parts.append(f'<text class="g" x="22" y="{top+26}">{esc(group.upper())}</text>')
+        top += 61
+        x = 22
+        for slug, label in items:
+            advance = len(label)*11 + 53
+            if x+advance > 610:
+                top += 38
+                x = 22
+            parts.append(f'<g transform="translate({x} {top-18}) scale(.83)"><path d="{icon_path(slug)}" fill="{MUTED}"/></g>'
+                         f'<text class="i" x="{x+27}" y="{top}">{esc(label)}</text>')
+            x += advance
+        top += 25
+    css = svg.split('<style>')[1].split('</style>')[0].replace('500 15px','500 20px').replace('500 11px','500 17px')
+    write("stack-small.svg",f"""<svg xmlns="http://www.w3.org/2000/svg" width="620" height="{top}" viewBox="0 0 620 {top}" role="img" aria-label="Stack">
+<title>Stack</title><style>{css}</style>{frame(620,top)}{''.join(parts)}</svg>
+""")
 
 
 def contact_button() -> None:
@@ -162,7 +218,12 @@ def contact_button() -> None:
 def sections() -> None:
     for n, s in enumerate(visible_sections(), 1):
         header(n, s["id"], s["title"])
-    achievements()
+    if FORMATS.get("achievements_layout") == "list":
+        results_list()
+        results_list(True)
+    else:
+        (ASSETS/'achievements-small.svg').unlink(missing_ok=True)
+        achievements()
     stack()
     contact_button()
 

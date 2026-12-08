@@ -2,32 +2,38 @@
 
 from __future__ import annotations
 
-from kit import CONFIG, FORMATS, ROOT
+import html
+from terminal import summary
+from kit import ASSETS, CONFIG, FORMATS, ROOT
 from projects import card_file
 from sections import visible_sections
 
 
 def img(src: str, alt: str, width: str = "100%") -> str:
-    alt = alt.replace('"', "&quot;")
-    return f'<img src="assets/{src}" width="{width}" alt="{alt}"/>'
+    alt = html.escape(alt, quote=True)
+    tag = f'<img src="assets/{src}" width="{width}" alt="{alt}"/>'
+    small = src.replace('.svg','-small.svg')
+    if (ASSETS/small).is_file():
+        return f'<picture><source media="(max-width: 650px)" srcset="assets/{small}">{tag}</picture>'
+    return tag
 
 
 def projects_block(repos: list[dict]) -> list[str]:
     if not repos:
         return ["_Public projects will show up here once they're on GitHub._"]
-    width = "100%" if FORMATS.get("projects", "grid") == "list" else "49%"
+    width = "100%" if FORMATS.get("projects", "grid") == "list" else "376"
     cards = [
         f'<a href="{r["url"]}">{img(card_file(i), r["nameWithOwner"], width)}</a>'
         for i, r in enumerate(repos)
     ]
     if width == "100%":
         return cards
-    # Two per line, on one source line each so GitHub keeps them side by side.
+    # Natural wrapping stacks the cards when the profile column is narrow.
     return [" ".join(cards[i:i + 2]) for i in range(0, len(cards), 2)]
 
 
-def readme(repos: list[dict]) -> None:
-    roles = ", ".join(r["text"] for r in CONFIG["roles"])
+def readme(repos: list[dict], graphs) -> None:
+    roles = summary()
     blocks = [img("hero.svg", f'{CONFIG["name"]} — {roles}')]
     for s in visible_sections():
         key = s["id"]
@@ -42,7 +48,7 @@ def readme(repos: list[dict]) -> None:
         elif key == "stack":
             blocks.append(img("stack.svg", "Tech stack"))
         elif key == "activity":
-            blocks.append(img("github.svg", "GitHub activity for the last 12 months, updated automatically"))
+            blocks.extend(img(src, alt) for src, alt in graphs)
             if FORMATS.get("show_now_building", True):
                 blocks.append(img("now.svg", "What I'm working on right now, updated automatically"))
         elif key == "contact":

@@ -6,38 +6,43 @@
   "place": "NUST MISIS  ·  Moscow  ·  from Krasnodar",
   "roles": [
     {
-      "text": "ML Engineer",
-      "keyword": "ML",
-      "color": "green"
+      "text": "Python",
+      "color": "green",
+      "icon": "python",
+      "group": "Learning"
     },
     {
-      "text": "Rust Developer",
-      "keyword": "Rust",
-      "color": "rust"
+      "text": "C",
+      "color": "cyan",
+      "icon": "c",
+      "group": "Learning"
     },
     {
-      "text": "Frontend Designer",
-      "keyword": "Frontend",
-      "color": "front"
+      "text": "C++",
+      "color": "front",
+      "icon": "cplusplus",
+      "group": "Learning"
     },
     {
-      "text": "Cybersecurity",
-      "keyword": "Cybersecurity",
-      "color": "blue"
+      "text": "Rust",
+      "color": "rust",
+      "icon": "rust",
+      "group": "Learning"
     },
     {
-      "text": "Competitive Programmer",
-      "keyword": "Competitive",
-      "color": "orange"
+      "text": "Web development",
+      "color": "amber",
+      "icon": "html5",
+      "group": "Study & practice"
     }
   ],
   "colors": {
-    "bg": "#0A0C16",
+    "bg": "#0E1220",
     "ink": "#E6EAF5",
-    "muted": "#8A90AD",
-    "dim": "#4A5072",
-    "line": "#1C2036",
-    "empty": "#141829",
+    "muted": "#A1ACC8",
+    "dim": "#8994B4",
+    "line": "#262D45",
+    "empty": "#1A2136",
     "cyan": "#38BDF8",
     "violet": "#A78BFA",
     "pink": "#F472B6",
@@ -51,13 +56,18 @@
   },
   "sections": [
     {
-      "id": "about",
-      "title": "About",
+      "id": "activity",
+      "title": "Activity",
       "show": true
     },
     {
       "id": "projects",
-      "title": "Projects",
+      "title": "Selected projects",
+      "show": true
+    },
+    {
+      "id": "about",
+      "title": "About",
       "show": true
     },
     {
@@ -68,11 +78,6 @@
     {
       "id": "stack",
       "title": "Stack",
-      "show": true
-    },
-    {
-      "id": "activity",
-      "title": "Activity",
       "show": true
     },
     {
@@ -103,13 +108,12 @@
     "projects_count": 4,
     "achievements_columns": 3,
     "heatmap_weeks": 22,
-    "show_now_building": true
+    "show_now_building": false,
+    "achievements_layout": "list"
   },
   "about": [
-    "🎓 First-year student at **NUST MISIS**. I live in Moscow and come from Krasnodar",
-    "🧠 Going deep into **machine learning**, with **Rust** as my systems language",
-    "🏆 **2nd place** at ShortHack × SberTech · **ICPC** 1/8 stage · prize places at **RoboFinist** 2023 and 2024",
-    "🎨 I design and build interfaces and look at products through a marketing-analytics lens"
+    "🎓 First-year student at **NUST MISIS** in Moscow, originally from Krasnodar.",
+    "💻 I learn **web development** by building websites. My other projects range from audio software to machine learning for hackathons."
   ],
   "projects": {
     "exclude": [
@@ -229,5 +233,15 @@
       "body": "#07070C",
       "outline": "#FF3E7F"
     }
-  }
+  },
+  "charts": [
+    {
+      "title": "Contributions",
+      "metric": "sum",
+      "view": "grid",
+      "days": 365,
+      "color": "cyan",
+      "show": true
+    }
+  ]
 }

@@ -100,7 +100,7 @@ def render(i: int, repo: dict, login: str) -> None:
         raise SystemExit(f"{repo['nameWithOwner']}: card text is too long for the grid (last line at {last}px)")
 
     title_size = 26 if len(title) < 20 else 23
-    live = note.get("badge_color") == "cyan" and EFFECTS.get("live_dot", True)
+    live = note.get("badge_color") in ("cyan", "violet") and EFFECTS.get("live_dot", True)
     dot = ""
     if DECOR.get("status_dots", True):
         cls = ' class="live"' if live else ""
@@ -114,7 +114,7 @@ def render(i: int, repo: dict, login: str) -> None:
 {font_face(DISPLAY, 700, title)}
 {font_face(DISPLAY, 500, " ".join(body + role))}
 {font_face(MONO, 500, mono)}
-.t{{font:700 {title_size}px '{DISPLAY}',sans-serif;fill:{INK};letter-spacing:-.3px}}
+.t{{font:700 {title_size+4}px '{DISPLAY}',sans-serif;fill:{INK};letter-spacing:-.3px}}
 .b{{font:500 15.5px '{DISPLAY}',sans-serif;fill:{MUTED}}}
 .r{{font:500 14px '{DISPLAY}',sans-serif;fill:#A3A9C7}}
 .m{{font:500 13px '{MONO}',monospace;fill:{DIM};white-space:pre}}
@@ -130,7 +130,7 @@ def render(i: int, repo: dict, login: str) -> None:
 <text class="t" x="{PAD}" y="92">{esc(title)}</text>
 {arrow}
 {''.join(rows)}
-<text class="m" x="{PAD}" y="{H - 32}" style="fill:{MUTED}">{esc(chips_text)}</text>
+<text class="m" x="{PAD}" y="{H - 32}" style="fill:{CYAN}">{esc(chips_text)}</text>
 </svg>
 """
     write(card_file(i), svg)
