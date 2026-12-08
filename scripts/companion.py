@@ -1,294 +1,188 @@
-"""Capri: an optional tiny digital companion that wanders across the README.
-
-A stylized chibi inspired by the chaotic personality construct from
-Cyberpunk: Edgerunners 2: black silhouette, huge shard-like pink hair with
-green tips, a green visor with blue eyes.
-
-GitHub shows each README block as a separate <img>, so she can't really walk
-from one picture to another. Instead every block gets the same companion
-layer with one shared animation cycle, and each block owns a slice of that
-cycle: she glitches in, drifts or teleports between a few spots, pulls a face
-or says something short, and glitches out, then turns up in the next block.
-
-Everything is driven by the "companion" object in profile.json.
-"""
-
+"""Capri peeks through the masthead. The other profile cards stay untouched."""
 from __future__ import annotations
 
 import random
-import re
+from kit import ASSETS, CONFIG, INK, color, esc
 
-from kit import ASSETS, BG, CONFIG, INK, MONO, ROOT, color, esc, font_face
-
-DEFAULTS = {
-    "enabled": False,
-    "size": 34,
-    "opacity": 0.85,
-    "cycle": 120,
-    "order": "random",
-    "faces": True,
-    "phrases_on": True,
-    "phrases": ["hi, choom", "boo!"],
-    "skip": [],
-    "seed": 1,
-    "colors": {"hair": "#FF3E7F", "tips": "#4BFF6E", "visor": "#4BFF6E",
-               "eyes": "#3DA9FF", "body": "#07070C", "outline": "#FF3E7F"},
-}
-
-SETTINGS = {**DEFAULTS, **CONFIG.get("companion", {})}
-SETTINGS["colors"] = {**DEFAULTS["colors"], **SETTINGS.get("colors", {})}
-
-# Which README section each generated picture belongs to.
-SECTION_OF = {"hero.svg": "hero", "achievements.svg": "achievements", "stack.svg": "stack",
-              "github.svg": "activity", "now.svg": "activity", "telegram.svg": "contact"}
-
-FACES = ("wink", "happy", "angry", "hearts", "tongue", "glitch")
-
-# Her drawing lives in a 32 x 40 box; hair sticks out of it on every side.
-LEFT, RIGHT, TOP, BOTTOM = -9, 41, -4, 40
-
-SHARDS = (
-    "8,9 12,-2 15,6 19,-4 24,8",   # crest
-    "9,8 -6,1 -1,8 -9,13 8,16",    # left sweep
-    "23,8 38,0 33,8 41,13 24,16",  # right sweep
-    "9,14 1,25 10,19",             # left lock
-    "23,14 31,25 22,19",           # right lock
-)
-TIPS = ("-6,1 -2.5,2.6 -3.4,4.6", "-9,13 -5,11.6 -4.6,13.8", "38,0 34.6,1.8 35.6,3.8",
-        "41,13 37,11.6 36.6,13.8", "1,25 3,21 4.6,22.6", "31,25 29,21 27.4,22.6", "19,-4 18.6,-.4 20.6,0")
+PALETTE = dict(hair="#FF0046", tips="#FF94BB", visor="#00FA79", eyes="#0077DC",
+               body="#0D031A", outline="#9A29FB")
+LINES = ["You can see me?", "Shh. Play along.", "I saw you look.", "Room for one more?", "Missed me?", "Our little secret."]
+DEFAULTS = dict(enabled=False, scale=100, opacity=.10, text_opacity=.34, motion="cut", cycle=24, edge="right",
+                faces=True, every=3, phrases_on=True, phrases=LINES, colors=PALETTE)
 
 
-def section_of(asset: str) -> str:
-    if asset.startswith("h-"):
-        return asset[2:-4]
-    if asset.startswith("project-"):
-        return "projects"
-    return SECTION_OF.get(asset, "")
+def portrait(c):
+    # Draw in local coordinates so the eyelids and gaze share the head's rotation.
+    hair, tips, mask, blue, ink, rim = (color(c[k]) for k in PALETTE)
+    rng = random.Random(72)
+    dust = ''.join(f'M{rng.randrange(182)} {rng.randrange(161)}h.2'
+                   for _ in range(78))
+    bangs = ("M-320 -40L32 -114 -199 -318 229 -108 199 -287 424 -81 366 -344 554 -140 689 -499 712 -199 995 -401 870 -144 1295 -299 1039 -62 1320 -126 1297 -65 1514 -128 1370 -90 1560 -185 1050 151 1260 92 879 304 "
+             "961 157 817 265 867 -28 734 63 709 -62 604 96 566 211 558 50 "
+             "505 391 465 146 458 364 343 361 426 424 389 641 315 582 342 744 "
+             "217 548 32 513 -154 600 26 425 -310 316 -129 311 -430 64 "
+             "113 233 377 458 350 392 88 209 -170 115 -45 112 -400 -184Z")
+    def eye(cx,cy,sx,sy,r):
+        return f'''<g transform="translate({cx} {cy}) rotate({r}) scale({sx} {sy})">
+        <g class="cp-blink"><ellipse rx="82" ry="85" fill="{ink}" stroke="{mask}" stroke-width="12"/>
+        <g class="cp-look"><circle r="44" fill="{blue}"/><circle r="30" fill="#FCFBFF" stroke="{ink}" stroke-width="4"/></g>
+        </g></g>'''
+    return f'''<defs>
+    <pattern id="cp-grain" width="182" height="161" patternUnits="userSpaceOnUse">
+    <path d="{dust}" stroke="{tips}" stroke-linecap="round" stroke-width="6" opacity=".8"/>
+    <path d="M28 103l6 -4 5 5 -4 7 -6 -2 M88 28l9 -3 3 6 -6 5 M145 113l5 -3 4 5 -5 3" fill="#FFE3EA"/>
+    </pattern>
+    <path id="cp-fringe" d="{bangs}"/>
+    </defs>
+    <path fill="{rim}" d="M-200 138L394 648 441 576 643 649 718 604 1507 400 1318 201 506 -365Z"/>
+    <path fill="{ink}" d="M-180 110L205 208 388 623 431 560 647 643 915 358 1116 255 1432 -100 902 26 1041 -211 676 -20 389 -189 402 137 247 37 317 259Z"/>
+    <path fill="{hair}" d="M652 644L858 394 783 515 1531 128 1173 411 787 550Z M978 482L1588 358 1059 518Z M-301 372L91 611 -79 604 -22 672Z"/>
+    <path fill="{mask}" d="M401 405L514 59 671 -7 783 97 885 251 828 283 785 320 459 496Z"/>
+    <path fill="{ink}" d="M537 191L594 197Q623 61 749 82Q816 116 806 248L849 287 634 354 609 382Q586 305 594 228Z
+      M334 356L450 372 481 344 478 378 538 436 471 476 433 442Z"/>
+    {eye(692,225,1.0,1.03,8)}{eye(475,419,.55,.37,42)}
+    <path class="cp-smirk" opacity="0" fill="#FAF9FF" d="M494 529L571 498 606 504 654 454 685 452 770 369 681 487 619 520 580 516Z"/>
+    <path class="cp-grin" fill="#FAF9FF" d="M506 552L592 447 636 471 687 393 711 412 780 330 659 602Z"/>
+    <path fill="{rim}" d="M405 541L442 480 451 498 398 646Z M129 505L272 549 150 533Z"/>
+    <g class="cp-hair"><use href="#cp-fringe" fill="{hair}"/><use href="#cp-fringe" fill="url(#cp-grain)"/>
+    <path d="M-155 70L267 266 11 109 88 131 -188 -61Z M820 173L1040 -32 868 82Z M268 528L106 463 299 519Z" fill="{ink}"/>
+    <path fill="{hair}" d="M-441 -107L-162 9 -222 -43Z M340 -110L90 -201 206 -117Z M-430 254L-121 384 -229 305Z M-70 648L123 619 66 678Z"/>
+    </g>'''
 
 
-# ---------------------------------------------------------------- drawing --
-
-def _eye(cx: float, cy: float, c: dict) -> str:
-    return (f'<circle cx="{cx}" cy="{cy}" r="2" fill="#000"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="1.3" fill="{c["eyes"]}"/>'
-            f'<circle cx="{cx + .2}" cy="{cy - .2}" r=".5" fill="#fff"/>')
-
-
-def _heart(cx: float, cy: float, fill: str) -> str:
-    return (f'<path d="M{cx} {cy + 1.5}L{cx - 1.7} {cy - .1}A.9 .9 0 0 1 {cx} {cy - 1.1}'
-            f'A.9 .9 0 0 1 {cx + 1.7} {cy - .1}Z" fill="{fill}"/>')
+def track(name, poses, period):
+    """Exposure numbers are in 24 fps film frames. Hold each drawing until the next."""
+    assert poses[0][0] == 0 and poses[-1][0] < period * 24
+    keys = ''.join(f'{100*f/(24*period):.6f}%{{{value}}}' for f,value in poses)
+    return (f'@keyframes cp-{name}{{{keys}}}'
+            f'.cp-{name}{{animation:cp-{name} {period}s steps(1,end) infinite}}')
 
 
-def _limb(d: str, c: dict) -> str:
-    return (f'<path d="{d}" stroke="{c["outline"]}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
-            f'<path d="{d}" stroke="{c["body"]}" stroke-width="1.5" stroke-linecap="round" fill="none"/>')
+def exposure(cycle, top, small, strong, faces):
+    # frame, distance from the final pose, tilt, exposure. The pauses are intentional.
+    poses = [(0,1,0,0), (15,.49,9,.36), (17,.36,9,.68), (19,.26,6,.83),
+             (21,.28,7,.55), (22,.15,4,1), (25,.083,-2,1), (29,.083,-2,1),
+             (32,.035,-4,1), (34,-.012,-3,1), (37,0,0,1),
+             (68,.013,1,1), (71,-.018,-3,1), (74,-.018,-3,1), (79,0,0,1),
+             (101,.012,2,1), (106,.06,4,1), (109,.06,4,1), (112,.028,0,1),
+             (116,.11,-3,1), (118,.24,-6,.83), (120,.18,-4,.59),
+             (121,.39,-8,.65), (123,.57,-9,.32), (125,1,0,0)]
+    dx,dy = (0,-308) if top and not small else ((244,-14) if small else (401,-24))
+    keys = [(f,f'transform:translate({dx*d:.2f}px,{dy*d:.2f}px) rotate({a if top else -a}deg);opacity:{op}')
+            for f,d,a,op in poses]
+    css = track('peek',keys,cycle)
+    # Both cuts belong to a single silhouette. Shift only the exposed scan lines.
+    shifts = [(0,0),(17,1),(19,-.55),(21,1.35),(22,0),(32,-.7),(34,0),
+              (71,.85),(73,-.4),(74,0),(116,-.55),(118,1.4),(120,-1),(122,.6),(125,0)]
+    if strong:
+        shifts += [(25,-1.2),(27,.68),(29,0),(52,-.65),(54,.42),(55,0),(104,1.12),(106,0)]
+        shifts.sort()
+    width = (34 if strong else 14) * (.66 if small else 1)
+    for name,amount in [('upper',width),('lower',-width*.7)]:
+        css += track(name,[(f,f'transform:translateX({d*amount:.1f}px)') for f,d in shifts],cycle)
+    css += track('base',[(f,'clip-path:url(#cp-fixed-cut)' if d else 'clip-path:none')
+                          for f,d in shifts],cycle)
+    css += track('split',[(f,'opacity:1' if d else 'opacity:0') for f,d in shifts],cycle)
+    if strong:
+        css += track('echo',[(f,f'opacity:{.32 if d else 0};transform:translateX({-d*width*1.6:.1f}px)')
+                             for f,d in shifts],cycle)
+    css += track('hair',[(f,f'transform:translate({a}px,{b}px) rotate({r}deg)') for f,a,b,r in
+        [(0,0,0,0),(19,34,-8,2),(22,-19,8,-2),(27,9,-3,1),(34,0,0,0),
+         (71,12,-14,2),(75,-7,4,-1),(80,0,0,0),(118,-35,7,-2),(123,0,0,0)]],cycle)
+    css += '.cp-hair{transform-origin:590px 240px}'
+    if faces:
+        direction = 1 if top else -1
+        css += track('look',[(f,f'transform:translate({a*direction}px,{b*direction}px)') for f,a,b in
+            [(0,-9,4),(40,11,0),(42,23,4),(65,19,3),(76,1,-9),(96,15,0),(115,-8,4)]],cycle)
+        css += track('blink',[(f,f'transform:scaleY({v})') for f,v in
+            [(0,1),(69,.62),(71,.055),(73,.52),(75,1)]],cycle)
+        css += track('grin',[(0,'opacity:1'),(20,'opacity:0'),(38,'opacity:1'),
+                              (69,'opacity:0'),(77,'opacity:1'),(112,'opacity:0')],cycle)
+        css += track('smirk',[(0,'opacity:0'),(20,'opacity:1'),(38,'opacity:0'),
+                               (69,'opacity:1'),(77,'opacity:0'),(112,'opacity:1')],cycle)
+    return css
 
 
-def body(c: dict) -> str:
-    """Everything that doesn't change with her expression."""
-    hair, tips, out = c["hair"], c["tips"], c["outline"]
-    shards = "".join(f'<polygon points="{p}" fill="{hair}"/>' for p in SHARDS)
-    tip_svg = "".join(f'<polygon points="{p}" fill="{tips}"/>' for p in TIPS)
-    return "".join([
-        shards,
-        f'<g class="gl">{tip_svg}</g>',
-        '<circle class="sp" cx="2" cy="7" r=".6" fill="#fff"/><circle class="sp s2" cx="33" cy="6" r=".5" fill="#fff"/>',
-        _limb("M11.5 23L7 28.5", c), _limb("M20.5 23L25 28.5", c),
-        _limb("M14 31L13.2 38.6", c), _limb("M18 31L18.8 38.6", c),
-        f'<polygon points="11,21.5 21,21.5 19.5,31.5 12.5,31.5" fill="{c["body"]}" stroke="{out}" stroke-width=".8" stroke-linejoin="round"/>',
-        f'<path d="M12.6 24.2L19.4 26" stroke="{hair}" stroke-width="1.2"/>',
-        f'<path d="M13.6 28.2L16 29.6L18.4 28.2" stroke="{tips}" stroke-width="1" fill="none"/>',
-        f'<circle cx="16" cy="14" r="7.6" fill="{c["body"]}" stroke="{out}" stroke-width=".8"/>',
-        f'<rect x="9.4" y="10.4" width="13.2" height="6.2" rx="1.3" fill="{c["visor"]}"/>',
-    ])
+def cutouts(x,y,k,angle,c,strong):
+    # Split the portrait at screen-space y offsets so the glitch stays horizontal.
+    def strip(t,b):
+        return f'<rect x="-600" y="{t:.2f}" width="2400" height="{b-t:.2f}"/>'
+    def bands(name,edges):
+        windows = ''.join(strip(y+a*k,y+b*k) for a,b in edges)
+        return (f'<clipPath id="cp-{name}-cut">{windows}</clipPath>'
+                f'<g class="cp-{name}" clip-path="url(#cp-{name}-cut)"><use href="#cp-art"/></g>')
+    static = [(-2500,-195),(-165,-101),(-43,6),(26,108),(152,241),(253,2500)]
+    windows = ''.join(strip(y+a*k,y+b*k) for a,b in static)
+    art = (f'<clipPath id="cp-fixed-cut">{windows}</clipPath>'
+           f'<g class="cp-base"><g id="cp-art" transform="translate({x} {y}) rotate({angle}) scale({k:.5f}) '
+           f'translate(-590 -310)">{portrait(c)}</g></g>')
+    slices = bands('upper',[(-195,-165),(-101,-43),(241,253)])
+    slices += bands('lower',[(6,26),(108,152)])
+    if strong:
+        slices += '<g class="cp-echo" opacity="0"><use href="#cp-art"/></g>'
+    return art + '<g class="cp-split" opacity="0">' + slices + '</g>'
 
 
-def normal_face(c: dict) -> str:
-    return (_eye(13, 13.5, c) + _eye(19, 13.5, c)
-            + f'<path d="M14 19Q16 20.6 18 19" stroke="{c["outline"]}" stroke-width=".8" fill="none" stroke-linecap="round"/>'
-            # eyelids for blinking
-            + f'<g class="bl"><rect x="10.4" y="11.2" width="11.2" height="4.6" fill="{c["visor"]}"/>'
-              '<path d="M11.4 13.6h3.2M17.4 13.6h3.2" stroke="#000" stroke-width=".9"/></g>')
+def layer(s, small=False, still=False):
+    c = {**PALETTE, **s.get("colors", {})}
+    top = s.get('edge') == 'top'
+    size = min(1.25, max(.7, float(s.get("scale", 100))/100))
+    alpha = min(1, max(0, float(s['opacity'])))
+    text_alpha = min(1, max(0, float(s.get('text_opacity', .34))))
+    strong = s.get('motion') == 'break'
+    cycle = max(9, min(180, int(s["cycle"])))
+    w = 620 if small else 1200
+    x,y,k,angle = ( (565,126,.139,7) if small else (1130,148,.22,4) )
+    if top:
+        x,y,k,angle = ( (567,118,.137,179) if small else (712,83,.208,183) )
+    k *= size
+    left,right = ((487,540) if small else ((490,592) if top else (825,995)))
+    fadein,fadeout = ( (69,83) if small else ((0,0) if top else (59,103)) )
+    bottom = 181 if small else (211 if top else 236)
+    lines = [p.strip()[:24] for p in s.get('phrases',[]) if p.strip()][:12] if s.get('phrases_on') else []
+    motion = exposure(cycle,top,small,strong,s.get('faces',True))
+    motion += f'.cp-peek{{transform-origin:{x}px {y}px}}'
+    art = cutouts(x,y,k,angle,c,strong)
+    tx,ty = ((588,228) if small else ((1138,159) if top else (880,161)))
+    caption = ''
+    gap = cycle * max(1, min(6, int(s.get("every", 3))))
+    for i, line in enumerate(lines):
+        at = i*gap*24
+        motion += track(f'say{i}',[(0,'opacity:0'),(at+50,'opacity:.46'),(at+52,'opacity:1'),
+                                  (at+104,'opacity:.56'),(at+107,'opacity:0')],len(lines)*gap)
+        length = ' textLength="213" lengthAdjust="spacingAndGlyphs"' if top and not small and len(line)>20 else ''
+        caption += f'<text class="cp-say{i}" x="{tx}" y="{ty}" text-anchor="end"{length} fill="{INK}" font-family="ui-monospace, monospace" font-size="{19 if small else 17}">{esc(line)}</text>'
+    if still:
+        motion = '.cp-say0{opacity:1}'+''.join(f'.cp-say{i}{{opacity:0}}' for i in range(1,len(lines)))
+    else:
+        motion += '@media(prefers-reduced-motion:reduce){.cp-visit{display:none}}'
+    return f'''<g class="cp-visit" aria-hidden="true" pointer-events="none">
+    <style>{motion}</style>
+    <defs>
+      <linearGradient id="cp-x" gradientUnits="userSpaceOnUse" x1="{left}" x2="{w}">
+        <stop stop-color="white" stop-opacity="0"/><stop offset="{(right-left)/(w-left):.3f}" stop-color="white"/>
+{'<stop offset=".44" stop-color="white"/><stop offset=".586" stop-color="white" stop-opacity="0"/>' if top and not small else ''}
+      </linearGradient>
+      <linearGradient id="cp-y" gradientUnits="userSpaceOnUse" x2="0" y1="0" y2="{bottom}">
+        <stop offset="{fadein/bottom:.3f}" stop-color="white" stop-opacity="0"/><stop offset="{fadeout/bottom:.3f}" stop-color="white"/>
+        <stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="cp-side"><rect width="{w}" height="{bottom}" fill="url(#cp-x)"/></mask>
+      <mask id="cp-window"><rect width="{w}" height="{bottom}" fill="url(#cp-y)" mask="url(#cp-side)"/></mask>
+    </defs>
+    <g mask="url(#cp-window)" opacity="{alpha}"><g class="cp-peek">
+    {art}</g></g><g class="cp-replies" opacity="{text_alpha}">{caption}</g></g>'''
 
 
-def face(kind: str, c: dict) -> str:
-    pink = c["outline"]
-    line = 'stroke="#000" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"'
-    smile = f'<path d="M14 19Q16 20.6 18 19" stroke="{pink}" stroke-width=".8" fill="none" stroke-linecap="round"/>'
-    wink = f'<path d="M17.4 14.2L19 12.6L20.6 14.2" {line}/>'
-    if kind == "wink":
-        return _eye(13, 13.5, c) + wink + smile
-    if kind == "happy":
-        return (f'<path d="M11.4 14.4L13 12.7L14.6 14.4M17.4 14.4L19 12.7L20.6 14.4" {line}/>'
-                f'<path d="M13.4 18.4Q16 22.4 18.6 18.4Z" fill="{pink}"/>')
-    if kind == "angry":
-        return (f'<path d="M11.8 12.3L14.3 13.6L11.8 14.9M20.2 12.3L17.7 13.6L20.2 14.9" {line}/>'
-                f'<path d="M13.6 20L14.8 19L16 20L17.2 19L18.4 20" stroke="{pink}" stroke-width=".8" fill="none"/>')
-    if kind == "hearts":
-        return _heart(13, 13.6, pink) + _heart(19, 13.6, pink) + f'<circle cx="16" cy="19.6" r=".9" fill="{pink}"/>'
-    if kind == "tongue":
-        return _eye(13, 13.5, c) + wink + smile + '<ellipse cx="17.1" cy="20.4" rx="1.1" ry="1.3" fill="#FF9EC4"/>'
-    # glitch: the visor fills with static
-    return (f'<rect x="9.4" y="10.4" width="13.2" height="6.2" rx="1.3" fill="{c["hair"]}"/>'
-            '<path d="M10.4 12h4M16 12h5.4M11 14h7M19.4 14h2.2M10.4 15.6h3" stroke="#fff" stroke-width=".7"/>'
-            f'<path d="M14 19.4h4" stroke="{pink}" stroke-width=".8"/>')
-
-
-# ---------------------------------------------------------------- motion --
-
-def _pct(t: float, cycle: float) -> str:
-    return f"{max(0.0, min(100.0, 100 * t / cycle)):.3f}%"
-
-
-def _keyframes(name: str, frames: list, cycle: float) -> str:
-    """frames: (seconds, css body). Equal percentages keep the last body."""
-    seen: dict = {}
-    for t, css in sorted(frames, key=lambda f: f[0]):
-        seen[_pct(t, cycle)] = css
-    return f"@keyframes {name}{{" + "".join(f"{p}{{{css}}}" for p, css in seen.items()) + "}"
-
-
-def layer(asset: str, w: float, h: float, slot: tuple) -> str:
-    s = SETTINGS
-    c = {k: color(v) for k, v in s["colors"].items()}
-    cycle = float(s["cycle"])
-    size = max(16.0, min(float(s["size"]), h - 10))
-    k = size / BOTTOM
-    op = max(0.2, min(1.0, float(s["opacity"])))
-    rng = random.Random(f"{s['seed']}:{asset}")
-
-    # where she may stand: the whole drawing stays inside the block
-    x_lo, x_hi = -LEFT * k + 6, w - RIGHT * k - 6
-    y_lo, y_hi = -TOP * k + 4, h - BOTTOM * k - 4
-    if x_hi < x_lo or y_hi < y_lo:
-        return ""
-
-    def spot() -> tuple:
-        return round(rng.uniform(x_lo, x_hi), 1), round(rng.uniform(y_lo, y_hi), 1)
-
-    start, length = slot
-    a = start + length * 0.08
-    b = start + min(length * 0.9, length * 0.08 + 16)
-    # as many stops as fit while every pause stays long enough to read a phrase
-    fit = [n for n in (2, 3, 3, 4) if (b - a - 0.9 - 1.3 * (n - 1)) / n >= 2.0] or [1]
-    stops = rng.choice(fit)
-    points = [spot() for _ in range(stops)]
-    kinds = ["teleport" if rng.random() < 0.35 else "walk" for _ in range(stops - 1)]
-    move_time = sum(0.18 if kd == "teleport" else 1.3 for kd in kinds)
-    pause = max(0.6, (b - a - 0.9 - move_time) / stops)
-
-    moves, pauses = [(0.0, points[0]), (a, points[0])], []
-    fade = [(0.0, "opacity:0"), (a, f"opacity:{op}"), (a + .1, "opacity:.15"), (a + .2, f"opacity:{op}"),
-            (a + .28, "opacity:.4"), (a + .36, f"opacity:{op}")]
-    t = a + 0.4
-    for i, kd in enumerate(kinds):
-        pauses.append((t, t + pause, points[i]))
-        t += pause
-        dt = 0.18 if kd == "teleport" else 1.3
-        if kd == "teleport":
-            fade += [(t, "opacity:0"), (t + dt + .04, f"opacity:{op}")]
-        moves += [(t, points[i]), (t + dt, points[i + 1])]
-        t += dt
-    pauses.append((t, b - 0.4, points[-1]))
-    moves.append((cycle, points[-1]))
-    fade += [(b - .4, "opacity:.3"), (b - .3, f"opacity:{op}"), (b - .15, "opacity:.2"), (b, "opacity:0")]
-
-    rng.shuffle(pauses)
-    style, extra, face_svg = [], "", ""
-    if s.get("faces", True) and rng.random() < 0.8:
-        p0, p1, _ = pauses[0]
-        f0, f1 = p0 + 0.25, min(p1, p0 + 0.25 + 1.8)
-        face_svg = f'<g class="fx">{face(rng.choice(FACES), c)}</g>'
-        style += [_keyframes("cpn", [(0, "opacity:1"), (f0, "opacity:0"), (f1, "opacity:1")], cycle),
-                  _keyframes("cpf", [(0, "opacity:0"), (f0, "opacity:1"), (f1, "opacity:0")], cycle),
-                  f".fn{{animation:cpn {cycle}s step-end infinite}}.fx{{opacity:0;animation:cpf {cycle}s step-end infinite}}"]
-    phrases = [p.strip()[:30] for p in s.get("phrases", []) if p.strip()]
-    if s.get("phrases_on", True) and phrases and rng.random() < 0.7:
-        p0, p1, (px, py) = pauses[-1]
-        if len(pauses) == 1 and face_svg:  # same pause as the face: talk right after it
-            p0 = max(p0, min(p1 - 1.0, p0 + 1.2))
-        phrase = rng.choice(phrases)
-        b0, b1 = p0 + 0.2, min(p1, p0 + 0.2 + 1.4 + 0.06 * len(phrase))
-        bw, bh = len(phrase) * 6.6 + 14, 20
-        if py + TOP * k - bh - 4 >= 2:  # room above her head
-            bx = min(max(px + 16 * k - bw / 2, 4), w - bw - 4)
-            by = py + TOP * k - bh - 4
-        else:  # beside her
-            by = min(max(py + 6 * k, 2), h - bh - 2)
-            bx = px + RIGHT * k + 4 if px + RIGHT * k + 4 + bw <= w - 4 else px + LEFT * k - 4 - bw
-            bx = min(max(bx, 4), w - bw - 4)
-        extra = (f'<g class="bub" transform="translate({bx - px:.1f} {by - py:.1f})">'
-                 f'<rect width="{bw:.1f}" height="{bh}" rx="7" fill="{BG}" stroke="{c["hair"]}" stroke-width="1"/>'
-                 f'<text x="7" y="14" class="cpt">{esc(phrase)}</text></g>')
-        style += [_keyframes("cpp", [(0, "opacity:0"), (b0, "opacity:1"), (b1, "opacity:0")], cycle),
-                  f".bub{{opacity:0;animation:cpp {cycle}s step-end infinite}}",
-                  font_face(MONO, 600, phrase).replace(f"'{MONO}'", "'CpMono'"),
-                  f".cpt{{font:600 11px 'CpMono',monospace;fill:{INK};white-space:pre}}"]
-
-    style += [
-        _keyframes("cpm", [(tt, f"transform:translate({x}px,{y}px)") for tt, (x, y) in moves], cycle),
-        _keyframes("cpo", fade, cycle),
-        f".cpm{{animation:cpm {cycle}s ease-in-out infinite}}",
-        f".cpo{{opacity:0;animation:cpo {cycle}s step-end infinite}}",
-        ".cpb{animation:cpb 1.7s ease-in-out infinite alternate}@keyframes cpb{to{transform:translateY(-1.6px)}}",
-        ".bl{opacity:0;animation:cpbl 4.3s step-end infinite}@keyframes cpbl{0%{opacity:0}93%{opacity:1}96%{opacity:0}}",
-        ".gl{animation:cpg 2.9s step-end infinite}@keyframes cpg{0%{opacity:1}88%{opacity:.25}91%{opacity:1}95%{opacity:0}97%{opacity:1}}",
-        ".sp{opacity:0;animation:cpsp 2.2s step-end infinite}.s2{animation-delay:-1.1s}@keyframes cpsp{0%{opacity:0}60%{opacity:1}75%{opacity:0}}",
-        "@media (prefers-reduced-motion: reduce){.cpw{display:none}}",
-    ]
-    x0, y0 = points[0]
-    return (f'<g class="cpw" aria-hidden="true"><style>{"".join(style)}</style>'
-            f'<g class="cpm" style="transform:translate({x0}px,{y0}px)"><g class="cpo"><g class="cpb">'
-            f'<g transform="scale({k:.4f})">{body(c)}<g class="fn">{normal_face(c)}</g>{face_svg}</g>'
-            f'</g>{extra}</g></g></g>')
-
-
-def stations(readme: str) -> list:
-    assets = re.findall(r'src="assets/([^"]+\.svg)"', readme)
-    skip = set(SETTINGS.get("skip", []))
-    out = [a for a in dict.fromkeys(assets) if section_of(a) not in skip]
-    if SETTINGS.get("order") == "random":
-        random.Random(f"order:{SETTINGS['seed']}").shuffle(out)
-    return out
-
-
-def apply() -> None:
-    """Adds her to the pictures the README shows. Run after everything is written."""
-    preview()
-    if not SETTINGS.get("enabled"):
+def apply():
+    """Only the masthead has space for the face on both screen sizes."""
+    s = {**DEFAULTS, **CONFIG.get('companion', {})}
+    if not s.get('enabled'):
         return
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    route = stations(readme)
-    if not route:
-        return
-    length = float(SETTINGS["cycle"]) / len(route)
-    for i, asset in enumerate(route):
-        path = ASSETS / asset
+    for small, name in [(False, 'hero.svg'), (True, 'hero-small.svg')]:
+        path = ASSETS / name
         svg = path.read_text(encoding="utf-8")
-        m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
-        if not m:
+        if 'class="cp-visit"' in svg:
             continue
-        piece = layer(asset, float(m.group(1)), float(m.group(2)), (i * length, length))
-        cut = svg.rfind("</svg>")
-        path.write_text(svg[:cut] + piece + "\n" + svg[cut:], encoding="utf-8")
-    print(f"companion: {len(route)} blocks, {SETTINGS['cycle']}s cycle")
-
-
-def preview() -> None:
-    """A sheet with every expression, for the editor. Not committed (.cache/)."""
-    c = {k: color(v) for k, v in SETTINGS["colors"].items()}
-    cell = 60
-    kinds = ("normal",) + FACES
-    parts = []
-    for i, kd in enumerate(kinds):
-        face_svg = normal_face(c) if kd == "normal" else face(kd, c)
-        parts.append(f'<g transform="translate({i * cell + 15} 6) scale(.9)">{body(c)}{face_svg}</g>')
-    w = cell * len(kinds)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} 50" width="{w * 2}" height="100">'
-           '<style>.bl{opacity:0;animation:b 4.3s step-end infinite}@keyframes b{0%{opacity:0}93%{opacity:1}96%{opacity:0}}'
-           '.gl{animation:g 2.9s step-end infinite}@keyframes g{0%{opacity:1}88%{opacity:.25}91%{opacity:1}95%{opacity:0}97%{opacity:1}}'
-           '.sp{opacity:0}</style>'
-           f'<rect width="{w}" height="50" rx="8" fill="{BG}"/>{"".join(parts)}</svg>')
-    out = ROOT / ".cache" / "companion.svg"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(svg, encoding="utf-8")
+        pos = svg.rindex('</svg>')
+        path.write_text(svg[:pos] + layer(s, small) + svg[pos:], encoding='utf-8')

@@ -198,41 +198,32 @@
     "telegram": "fab_butt"
   },
   "companion": {
-    "enabled": false,
-    "size": 45,
-    "opacity": 0.3,
-    "cycle": 40,
-    "order": "random",
+    "enabled": true,
+    "opacity": 0.03,
+    "cycle": 16,
     "faces": true,
     "phrases_on": true,
     "phrases": [
-      "hi, choom",
-      "boo!",
-      "don't mind me",
-      "I live here now",
-      "nice commits",
-      "zap!",
-      "hehe",
-      "beep?",
-      "404: chill not found",
-      "who's this cutie?",
-      "rm -rf boredom",
-      "brrrt",
-      "ooh, shiny",
-      "let's break something"
+      "You can see me?",
+      "Shh. Play along.",
+      "I saw you look.",
+      "Room for one more?",
+      "Missed me?",
+      "Our little secret."
     ],
-    "skip": [
-      "projects"
-    ],
-    "seed": 2,
     "colors": {
-      "hair": "#FF3E7F",
-      "tips": "#4BFF6E",
-      "visor": "#4BFF6E",
-      "eyes": "#3DA9FF",
-      "body": "#07070C",
-      "outline": "#FF3E7F"
-    }
+      "hair": "#FF0046",
+      "tips": "#FF94BB",
+      "visor": "#00FA79",
+      "eyes": "#0077DC",
+      "body": "#0D031A",
+      "outline": "#9A29FB"
+    },
+    "every": 3,
+    "scale": 125,
+    "edge": "top",
+    "motion": "cut",
+    "text_opacity": 0.12
   },
   "charts": [
     {
