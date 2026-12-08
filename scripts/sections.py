@@ -16,7 +16,7 @@ def header(n: int, key: str, title: str) -> None:
     W, H = 1200, 56
     numbered = DECOR.get("section_numbers", True)
     tx = 40 if numbered else 2
-    x_line = tx + len(title) * 15 + 20
+    x_line = min(W-1, tx + len(title) * 16 + 28)
     number = f'<text class="n" x="2" y="34">{n:02d}</text>' if numbered else ""
     rule = (
         f'<rect x="{x_line:.0f}" y="28" width="{W - x_line:.0f}" height="1" fill="{LINE}"/>'
@@ -29,6 +29,7 @@ def header(n: int, key: str, title: str) -> None:
 {font_face(MONO, 500, "0123456789")}
 .t{{font:700 29px '{DISPLAY}',sans-serif;fill:{INK};letter-spacing:-.2px}}
 .n{{font:500 16px '{MONO}',monospace;fill:{color("cyan")}}}
+@media (prefers-color-scheme:light){{.t{{fill:#19253A}}.n{{fill:#026D9F}}rect{{fill:#C4CBD7}}}}
 </style>
 {number}
 <text class="t" x="{tx}" y="35">{esc(title)}</text>
@@ -72,6 +73,7 @@ def results_list(small=False):
 .m{{font:500 {19 if small else 16}px '{MONO}',monospace;fill:{MUTED}}}
 .t{{font:700 25px '{DISPLAY}',sans-serif;fill:{INK}}}
 .b{{font:500 {20 if small else 18}px '{DISPLAY}',sans-serif;fill:{MUTED}}}
+@media (prefers-color-scheme:light){{.t{{fill:#19253A}}.b,.m{{fill:#435269}}.m[text-anchor]{{fill:#066999!important}}path{{stroke:#C4CBD7}}}}
 </style>{''.join(parts)}</svg>
 """)
 
@@ -119,6 +121,7 @@ def achievements() -> None:
 .t{{font:700 20px '{DISPLAY}',sans-serif;fill:{INK}}}
 .b{{font:500 14px '{DISPLAY}',sans-serif;fill:{MUTED}}}
 .m{{font:500 13px '{MONO}',monospace;fill:{DIM}}}
+@media (prefers-color-scheme:light){{.t{{fill:#19253A}}.b,.m{{fill:#435269}}.m[text-anchor]{{fill:#066999!important}}}}
 </style>
 {''.join(out)}
 {f'<text class="m" x="2" y="{H - 6}">{esc(note)}</text>' if note else ''}
