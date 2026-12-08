@@ -202,7 +202,7 @@
     "opacity": 0.03,
     "cycle": 16,
     "faces": true,
-    "phrases_on": true,
+    "phrases_on": false,
     "phrases": [
       "You can see me?",
       "Shh. Play along.",
@@ -221,8 +221,8 @@
     },
     "every": 3,
     "scale": 125,
-    "edge": "top",
-    "motion": "cut",
+    "edge": "right",
+    "motion": "break",
     "text_opacity": 0.12
   },
   "charts": [
