@@ -194,7 +194,7 @@
     "telegram": "fab_butt"
   },
   "companion": {
-    "enabled": true,
+    "enabled": false,
     "size": 45,
     "opacity": 0.3,
     "cycle": 40,
