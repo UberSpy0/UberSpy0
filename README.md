@@ -4,7 +4,7 @@
 
 <picture><source media="(max-width: 650px)" srcset="assets/h-activity-small.svg"><img src="assets/h-activity.svg" width="100%" alt="Activity"/></picture>
 
-<picture><source media="(max-width: 650px)" srcset="assets/github-small.svg"><img src="assets/github.svg" width="100%" alt="Contributions — 309 · 09 Dec 2025 – 08 Dec 2026"/></picture>
+<picture><source media="(max-width: 650px)" srcset="assets/github-small.svg"><img src="assets/github.svg" width="100%" alt="Contributions — 309 · 10 Dec 2025 – 09 Dec 2026"/></picture>
 
 <picture><source media="(max-width: 650px)" srcset="assets/h-projects-small.svg"><img src="assets/h-projects.svg" width="100%" alt="Selected projects"/></picture>
 
