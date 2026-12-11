@@ -17,6 +17,6 @@
 <text class="n" x="40" y="88">taking a breath</text>
 <circle cx="44" cy="107.5" r="4" fill="#8994B4"/>
 <text class="m" x="56" y="112" style="fill:#A1ACC8">no public commits in the last two weeks</text>
-<path d="M820.0,112.0 L846.2,112.0 L872.3,112.0 L898.5,112.0 L924.6,90.0 L950.8,112.0 L976.9,112.0 L1003.1,112.0 L1029.2,112.0 L1055.4,112.0 L1081.5,112.0 L1107.7,68.0 L1133.8,112.0 L1160.0,112.0" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M820.0,112.0 L846.2,112.0 L872.3,112.0 L898.5,90.0 L924.6,112.0 L950.8,112.0 L976.9,112.0 L1003.1,112.0 L1029.2,112.0 L1055.4,112.0 L1081.5,68.0 L1107.7,112.0 L1133.8,112.0 L1160.0,112.0" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1160.0" cy="112.0" r="3.5" fill="#38BDF8"/>
 </svg>
